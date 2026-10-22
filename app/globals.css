@@ -23,8 +23,6 @@ button, input, textarea, select { font: inherit; }
 button:disabled { cursor: not-allowed; opacity: .62; }
 button, a { -webkit-tap-highlight-color: transparent; }
 main { min-height: 100vh; overflow: clip; position: relative; }
-.turnstile-widget { min-height: 65px; }
-.turnstile-error { margin: 0; color: #ff9d9d; font-size: 12px; }
 
 .ambient-background { position: fixed; inset: 0; z-index: -2; overflow: hidden; pointer-events: none; }
 .ambient-background::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(72, 126, 181, .035) 1px, transparent 1px), linear-gradient(90deg, rgba(72, 126, 181, .035) 1px, transparent 1px); background-size: 64px 64px; mask-image: radial-gradient(circle at 50% 35%, black 0, transparent 72%); }

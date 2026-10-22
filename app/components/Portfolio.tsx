@@ -47,7 +47,6 @@ import {
 } from "@/lib/portfolio-data";
 import { MotionEffects } from "./MotionEffects";
 import { MeteorCanvas } from "./MeteorCanvas";
-import { TurnstileWidget } from "./TurnstileWidget";
 
 type Theme = "light" | "dark";
 
@@ -120,8 +119,6 @@ export function Portfolio() {
     useState<Certificate | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [formStatus, setFormStatus] = useState("");
-  const [turnstileToken, setTurnstileToken] = useState("");
-  const [turnstileReset, setTurnstileReset] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [profileImageLoaded, setProfileImageLoaded] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
@@ -254,10 +251,6 @@ export function Portfolio() {
 
   const submitContact = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!turnstileToken) {
-      setFormStatus(locale === "es" ? "Completa la verificación anti-spam." : "Complete the anti-spam verification.");
-      return;
-    }
     setFormStatus(locale === "es" ? "Enviando…" : "Sending…");
     setIsSubmitting(true);
     const form = event.currentTarget;
@@ -269,7 +262,7 @@ export function Portfolio() {
       const response = await fetch("/api/contact", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ ...payload, turnstileToken }),
+        body: JSON.stringify(payload),
       });
       const result = (await response.json()) as { message?: string; error?: string; fallback?: boolean };
       if (response.ok) {
@@ -285,7 +278,6 @@ export function Portfolio() {
       setFormStatus(locale === "es" ? "No se pudo conectar. Inténtalo nuevamente." : "Could not connect. Try again.");
     } finally {
       setIsSubmitting(false);
-      setTurnstileReset((value) => value + 1);
     }
   };
 
@@ -996,7 +988,6 @@ export function Portfolio() {
             autoComplete="off"
             aria-hidden="true"
           />
-          <TurnstileWidget onTokenChange={setTurnstileToken} resetSignal={turnstileReset} />
           <button
             className="primary-button has-tooltip"
             data-tooltip={
@@ -1005,7 +996,7 @@ export function Portfolio() {
                 : "Send the message to my email"
             }
             type="submit"
-            disabled={isSubmitting || !turnstileToken}
+            disabled={isSubmitting}
           >
             {t.form[4]} <span aria-hidden="true">↗</span>
           </button>

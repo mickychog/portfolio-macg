@@ -6,11 +6,11 @@ El contenido profesional se mantiene en TypeScript: el proyecto no utiliza base 
 
 ## Tecnología
 
-- Vinext, React 19 y TypeScript estricto
+- Next.js, React 19 y TypeScript estricto
 - Tailwind CSS 4 y CSS personalizado
-- Cloudflare Workers como runtime de producción
+- Vercel como plataforma de producción
 - Zod para validar el formulario de contacto
-- Resend y Cloudflare Turnstile como integraciones opcionales
+- Resend para el formulario de contacto
 - React Icons para iconos de GitHub, LinkedIn, Gmail y WhatsApp
 
 ## Desarrollo local
@@ -348,9 +348,6 @@ Para desarrollo local, copia `.env.example` como `.env.local`. Nunca subas `.env
 CONTACT_TO_EMAIL=mickychog@gmail.com
 PORTFOLIO_FROM_EMAIL=Portafolio Miguel Choque <contacto@miguelchoque.dev>
 RESEND_API_KEY=re_xxxxxxxxxxxxxxxxx
-TURNSTILE_SECRET_KEY=0x0000000000000000000000000000000AA
-NEXT_PUBLIC_TURNSTILE_SITE_KEY=0x4AAAAAAAxxxxxxxxxxxxxxxxxx
-TURNSTILE_HOSTNAMES=mickychog.is-a.dev
 NEXT_PUBLIC_SITE_URL=https://mickychog.is-a.dev
 UPSTASH_REDIS_REST_URL=https://example.upstash.io
 UPSTASH_REDIS_REST_TOKEN=replace_with_your_token
@@ -361,16 +358,13 @@ UPSTASH_REDIS_REST_TOKEN=replace_with_your_token
 | `CONTACT_TO_EMAIL` | La bandeja que recibirá los mensajes, por ejemplo `mickychog@gmail.com`. | Servidor |
 | `PORTFOLIO_FROM_EMAIL` | Nombre y dirección de un dominio verificado en Resend, por ejemplo `Portafolio Miguel Choque <contacto@miguelchoque.dev>`. | Servidor |
 | `RESEND_API_KEY` | Una API key creada en el panel de Resend después de verificar el dominio. | Secreto |
-| `TURNSTILE_SECRET_KEY` | Clave privada del widget de Cloudflare Turnstile; se usa en `/api/contact` para validar el token. | Secreto |
-| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Clave pública del widget. Debe autorizar el dominio real del portafolio. | Pública, llega al navegador |
-| `TURNSTILE_HOSTNAMES` | Hostnames aceptados por el backend, separados por comas. En producción usa `mickychog.is-a.dev`. | Servidor |
 | `NEXT_PUBLIC_SITE_URL` | URL canónica fija para metadatos y SEO. | Pública |
 | `UPSTASH_REDIS_REST_URL` | Endpoint REST de Upstash para rate limiting distribuido. | Servidor |
 | `UPSTASH_REDIS_REST_TOKEN` | Token REST de Upstash. Si falta, se usa temporalmente el límite en memoria. | Secreto |
 
-No uses una dirección Gmail como `PORTFOLIO_FROM_EMAIL`: el remitente debe pertenecer al dominio que verificaste en Resend. Sí puedes mantener Gmail en `CONTACT_TO_EMAIL`. Para producción, crea estas variables en el panel del hosting; no copies el archivo `.env.local` al servidor. En Cloudflare, conserva `RESEND_API_KEY` y `TURNSTILE_SECRET_KEY` como secretos.
+No uses una dirección Gmail como `PORTFOLIO_FROM_EMAIL`: el remitente debe pertenecer al dominio que verificaste en Resend. Sí puedes mantener Gmail en `CONTACT_TO_EMAIL`. Para producción, crea estas variables en Vercel; no copies el archivo `.env.local` al servidor.
 
-Si Resend no está configurado, la interfaz abre el cliente de correo del visitante como alternativa. El endpoint valida los datos con Zod, incluye un campo honeypot, limita intentos y admite Turnstile.
+Si Resend no está configurado, la interfaz abre el cliente de correo del visitante como alternativa. El endpoint valida los datos con Zod, limita el tamaño de las solicitudes, incluye un campo honeypot y limita intentos.
 
 ## Comandos
 
@@ -382,29 +376,27 @@ Si Resend no está configurado, la interfaz abre el cliente de correo del visita
 
 ## Despliegue
 
-El proyecto queda preparado para OpenAI Sites y Cloudflare Workers. `.openai/hosting.json` solo conserva el identificador del proyecto; no existen bindings de base de datos ni almacenamiento.
+El proyecto está desplegado en Vercel como una aplicación Next.js, sin base de datos ni almacenamiento persistente.
 
 Antes de publicar una versión:
 
-1. Configura las variables de correo y Turnstile en el proveedor.
+1. Configura las variables de correo y, opcionalmente, Upstash en Vercel.
 2. Ejecuta `npm run lint` y `npm test`.
-3. Publica la compilación generada por Vinext.
+3. Envía los cambios a `main`; la integración de Vercel publica el nuevo commit.
 
 ### Proveedor recomendado
 
-Cloudflare Workers es la alternativa externa más directa para esta arquitectura: Vinext ya genera un Worker y los recursos estáticos se sirven desde la misma plataforma. El plan gratuito es suficiente para el tráfico normal de un portafolio; hay que vigilar sus límites de solicitudes y CPU.
-
-OpenAI Sites también es compatible con el proyecto actual. GitHub Pages solo conviene si se convierte el sitio a una exportación completamente estática y se reemplaza `/api/contact` por un servicio externo o un enlace `mailto:`.
+Vercel es el proveedor recomendado para esta implementación porque ejecuta Next.js y `/api/contact` sin adaptar el proyecto. GitHub Pages solo conviene si se convierte el sitio a una exportación completamente estática y se reemplaza `/api/contact` por un servicio externo o un enlace `mailto:`.
 
 ### ¿Conviene AWS?
 
 AWS puede alojar el portafolio, pero no es la opción más simple para esta implementación:
 
-- Amplify Hosting detecta aplicaciones Next.js compatibles, mientras que Vinext necesitaría adaptación o una migración a Next.js.
+- Amplify Hosting detecta aplicaciones Next.js compatibles, pero añadiría otra plataforma sin una ventaja clara para este portafolio.
 - S3 por sí solo no ejecuta `/api/contact`; habría que añadir CloudFront, Lambda/API Gateway y un proveedor de correo, o eliminar la ruta dinámica.
 - Para cuentas nuevas, el plan gratuito de AWS se basa en créditos y tiene duración limitada. Configura AWS Budgets y alertas de facturación antes de desplegar.
 
-AWS sí puede ser conveniente como proyecto de aprendizaje para demostrar conocimientos cloud. Para publicar este portafolio con menos mantenimiento y riesgo de cargos, se recomienda Cloudflare Workers.
+AWS sí puede ser conveniente como proyecto de aprendizaje para demostrar conocimientos cloud. Para publicar este portafolio con menos mantenimiento y riesgo de cargos, se recomienda mantener Vercel.
 
 ## Dominio recomendado
 
@@ -416,4 +408,4 @@ El dominio y el hosting son compras separadas: un hosting gratuito no suele incl
 4. `miguelchoquegarcia.com`: coincide con el nombre completo, pero es largo.
 5. `macg.dev`: breve, aunque las iniciales son menos fáciles de descubrir y recordar.
 
-La recomendación principal es `miguelchoque.dev`, con el sitio en el dominio raíz, redirección desde `www` y un remitente como `contacto@miguelchoque.dev`. Evita guiones, años y nombres ligados a una sola tecnología. La disponibilidad y el precio cambian en tiempo real, por lo que deben comprobarse antes de comprar. Cloudflare Registrar es una opción razonable si también se usa Cloudflare para DNS y hosting.
+La recomendación principal es `miguelchoque.dev`, con el sitio en el dominio raíz, redirección desde `www` y un remitente como `contacto@miguelchoque.dev`. Evita guiones, años y nombres ligados a una sola tecnología. La disponibilidad y el precio cambian en tiempo real, por lo que deben comprobarse antes de comprar.
