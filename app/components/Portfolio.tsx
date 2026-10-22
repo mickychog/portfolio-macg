@@ -119,6 +119,7 @@ export function Portfolio() {
     useState<Certificate | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [formStatus, setFormStatus] = useState("");
+  const [formStatusType, setFormStatusType] = useState<"idle" | "sending" | "success" | "error">("idle");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [profileImageLoaded, setProfileImageLoaded] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
@@ -252,6 +253,7 @@ export function Portfolio() {
   const submitContact = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setFormStatus(locale === "es" ? "Enviando…" : "Sending…");
+    setFormStatusType("sending");
     setIsSubmitting(true);
     const form = event.currentTarget;
     const payload = Object.fromEntries(new FormData(form).entries()) as Record<
@@ -266,16 +268,19 @@ export function Portfolio() {
       });
       const result = (await response.json()) as { message?: string; error?: string; fallback?: boolean };
       if (response.ok) {
-        setFormStatus(result.message ?? (locale === "es" ? "Mensaje enviado." : "Message sent."));
+        setFormStatus(locale === "es" ? "¡Mensaje enviado correctamente! Gracias por contactarme." : "Message sent successfully! Thank you for contacting me.");
+        setFormStatusType("success");
         form.reset();
         return;
       }
       setFormStatus(result.error ?? (locale === "es" ? "No se pudo enviar." : "Could not send."));
+      setFormStatusType("error");
       if (result.fallback) {
         window.location.href = `mailto:mickychog@gmail.com?subject=${encodeURIComponent(String(payload.subject ?? "Contacto desde el portafolio"))}&body=${encodeURIComponent(String(payload.message ?? ""))}`;
       }
     } catch {
       setFormStatus(locale === "es" ? "No se pudo conectar. Inténtalo nuevamente." : "Could not connect. Try again.");
+      setFormStatusType("error");
     } finally {
       setIsSubmitting(false);
     }
@@ -1000,7 +1005,12 @@ export function Portfolio() {
           >
             {t.form[4]} <span aria-hidden="true">↗</span>
           </button>
-          <p className="form-status" aria-live="polite">
+          <p
+            className={`form-status ${formStatus ? "is-visible" : ""} ${formStatusType === "success" ? "is-success" : ""} ${formStatusType === "error" ? "is-error" : ""}`}
+            role="status"
+            aria-live="polite"
+          >
+            {formStatusType === "success" && <FaCheck aria-hidden="true" />}
             {formStatus}
           </p>
         </form>
