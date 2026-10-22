@@ -350,6 +350,10 @@ PORTFOLIO_FROM_EMAIL=Portafolio Miguel Choque <contacto@miguelchoque.dev>
 RESEND_API_KEY=re_xxxxxxxxxxxxxxxxx
 TURNSTILE_SECRET_KEY=0x0000000000000000000000000000000AA
 NEXT_PUBLIC_TURNSTILE_SITE_KEY=0x4AAAAAAAxxxxxxxxxxxxxxxxxx
+TURNSTILE_HOSTNAMES=mickychog.is-a.dev
+NEXT_PUBLIC_SITE_URL=https://mickychog.is-a.dev
+UPSTASH_REDIS_REST_URL=https://example.upstash.io
+UPSTASH_REDIS_REST_TOKEN=replace_with_your_token
 ```
 
 | Variable | Qué debes colocar | Visibilidad |
@@ -359,6 +363,10 @@ NEXT_PUBLIC_TURNSTILE_SITE_KEY=0x4AAAAAAAxxxxxxxxxxxxxxxxxx
 | `RESEND_API_KEY` | Una API key creada en el panel de Resend después de verificar el dominio. | Secreto |
 | `TURNSTILE_SECRET_KEY` | Clave privada del widget de Cloudflare Turnstile; se usa en `/api/contact` para validar el token. | Secreto |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Clave pública del widget. Debe autorizar el dominio real del portafolio. | Pública, llega al navegador |
+| `TURNSTILE_HOSTNAMES` | Hostnames aceptados por el backend, separados por comas. En producción usa `mickychog.is-a.dev`. | Servidor |
+| `NEXT_PUBLIC_SITE_URL` | URL canónica fija para metadatos y SEO. | Pública |
+| `UPSTASH_REDIS_REST_URL` | Endpoint REST de Upstash para rate limiting distribuido. | Servidor |
+| `UPSTASH_REDIS_REST_TOKEN` | Token REST de Upstash. Si falta, se usa temporalmente el límite en memoria. | Secreto |
 
 No uses una dirección Gmail como `PORTFOLIO_FROM_EMAIL`: el remitente debe pertenecer al dominio que verificaste en Resend. Sí puedes mantener Gmail en `CONTACT_TO_EMAIL`. Para producción, crea estas variables en el panel del hosting; no copies el archivo `.env.local` al servidor. En Cloudflare, conserva `RESEND_API_KEY` y `TURNSTILE_SECRET_KEY` como secretos.
 
