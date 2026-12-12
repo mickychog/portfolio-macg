@@ -1,6 +1,13 @@
 "use client";
 
-import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  FormEvent,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import Image from "next/image";
 import { FaGithub, FaLinkedin, FaWhatsapp } from "react-icons/fa";
 import {
@@ -44,6 +51,8 @@ import {
   talkTopics,
   type Locale,
   type Certificate,
+  type Project,
+  type ProjectEvidence,
 } from "@/lib/portfolio-data";
 import { MotionEffects } from "./MotionEffects";
 import { MeteorCanvas } from "./MeteorCanvas";
@@ -111,21 +120,29 @@ export function Portfolio() {
   const [locale, setLocale] = useState<Locale>("es");
   const [theme, setTheme] = useState<Theme>(() =>
     typeof document !== "undefined"
-      ? (document.documentElement.dataset.theme as Theme) ?? "dark"
+      ? ((document.documentElement.dataset.theme as Theme) ?? "dark")
       : "dark",
   );
   const [filterIndex, setFilterIndex] = useState(0);
   const [selectedCertificate, setSelectedCertificate] =
     useState<Certificate | null>(null);
+  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const [evidenceCategory, setEvidenceCategory] = useState<
+    "all" | ProjectEvidence["category"]
+  >("all");
+  const [activeEvidenceIndex, setActiveEvidenceIndex] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const [formStatus, setFormStatus] = useState("");
-  const [formStatusType, setFormStatusType] = useState<"idle" | "sending" | "success" | "error">("idle");
+  const [formStatusType, setFormStatusType] = useState<
+    "idle" | "sending" | "success" | "error"
+  >("idle");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [profileImageLoaded, setProfileImageLoaded] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const caseStudyDialogRef = useRef<HTMLDialogElement>(null);
   const t = copy[locale];
   const featuredTalk = talks[0];
   const whatsappUrl = whatsappMessages[locale];
@@ -195,16 +212,93 @@ export function Portfolio() {
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
-    const handleBackdropClick = (event: MouseEvent) => {
-      if (event.target === dialog) {
-        setSelectedCertificate(null);
-      }
+    if ("closedBy" in HTMLDialogElement.prototype) return;
+    const isOutside = (event: PointerEvent) => {
+      const rect = dialog.getBoundingClientRect();
+      return (
+        event.clientX < rect.left ||
+        event.clientX > rect.right ||
+        event.clientY < rect.top ||
+        event.clientY > rect.bottom
+      );
     };
-    dialog.addEventListener("click", handleBackdropClick);
-    return () => dialog.removeEventListener("click", handleBackdropClick);
+    let pressedOutside = false;
+    const onPointerDown = (event: PointerEvent) => {
+      pressedOutside = isOutside(event);
+    };
+    const onPointerUp = (event: PointerEvent) => {
+      if (pressedOutside && isOutside(event)) {
+        dialog.close();
+      }
+      pressedOutside = false;
+    };
+    dialog.addEventListener("pointerdown", onPointerDown);
+    dialog.addEventListener("pointerup", onPointerUp);
+    return () => {
+      dialog.removeEventListener("pointerdown", onPointerDown);
+      dialog.removeEventListener("pointerup", onPointerUp);
+    };
+  }, []);
+
+  useEffect(() => {
+    const dialog = caseStudyDialogRef.current;
+    if (!dialog) return;
+    if (selectedProject) {
+      if (!dialog.open) dialog.showModal();
+    } else {
+      if (dialog.open) dialog.close();
+    }
+  }, [selectedProject]);
+
+  useEffect(() => {
+    const dialog = caseStudyDialogRef.current;
+    if (!dialog) return;
+    if ("closedBy" in HTMLDialogElement.prototype) return;
+    const isOutside = (event: PointerEvent) => {
+      const rect = dialog.getBoundingClientRect();
+      return (
+        event.clientX < rect.left ||
+        event.clientX > rect.right ||
+        event.clientY < rect.top ||
+        event.clientY > rect.bottom
+      );
+    };
+    let pressedOutside = false;
+    const onPointerDown = (event: PointerEvent) => {
+      pressedOutside = isOutside(event);
+    };
+    const onPointerUp = (event: PointerEvent) => {
+      if (pressedOutside && isOutside(event)) {
+        dialog.close();
+      }
+      pressedOutside = false;
+    };
+    dialog.addEventListener("pointerdown", onPointerDown);
+    dialog.addEventListener("pointerup", onPointerUp);
+    return () => {
+      dialog.removeEventListener("pointerdown", onPointerDown);
+      dialog.removeEventListener("pointerup", onPointerUp);
+    };
   }, []);
 
   const onDialogClose = useCallback(() => setSelectedCertificate(null), []);
+  const onCaseStudyClose = useCallback(() => setSelectedProject(null), []);
+
+  const openCaseStudy = (project: Project) => {
+    setEvidenceCategory("all");
+    setActiveEvidenceIndex(0);
+    setSelectedProject(project);
+  };
+
+  const filteredEvidences = useMemo(() => {
+    const list = selectedProject?.caseStudy?.evidences ?? [];
+    return evidenceCategory === "all"
+      ? list
+      : list.filter((item) => item.category === evidenceCategory);
+  }, [selectedProject, evidenceCategory]);
+
+  const activeEvidence =
+    filteredEvidences[activeEvidenceIndex] ?? filteredEvidences[0] ?? null;
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -266,20 +360,35 @@ export function Portfolio() {
         headers: { "content-type": "application/json" },
         body: JSON.stringify(payload),
       });
-      const result = (await response.json()) as { message?: string; error?: string; fallback?: boolean };
+      const result = (await response.json()) as {
+        message?: string;
+        error?: string;
+        fallback?: boolean;
+      };
       if (response.ok) {
-        setFormStatus(locale === "es" ? "¡Mensaje enviado correctamente! Gracias por contactarme." : "Message sent successfully! Thank you for contacting me.");
+        setFormStatus(
+          locale === "es"
+            ? "¡Mensaje enviado correctamente! Gracias por contactarme."
+            : "Message sent successfully! Thank you for contacting me.",
+        );
         setFormStatusType("success");
         form.reset();
         return;
       }
-      setFormStatus(result.error ?? (locale === "es" ? "No se pudo enviar." : "Could not send."));
+      setFormStatus(
+        result.error ??
+          (locale === "es" ? "No se pudo enviar." : "Could not send."),
+      );
       setFormStatusType("error");
       if (result.fallback) {
         window.location.href = `mailto:mickychog@gmail.com?subject=${encodeURIComponent(String(payload.subject ?? "Contacto desde el portafolio"))}&body=${encodeURIComponent(String(payload.message ?? ""))}`;
       }
     } catch {
-      setFormStatus(locale === "es" ? "No se pudo conectar. Inténtalo nuevamente." : "Could not connect. Try again.");
+      setFormStatus(
+        locale === "es"
+          ? "No se pudo conectar. Inténtalo nuevamente."
+          : "Could not connect. Try again.",
+      );
       setFormStatusType("error");
     } finally {
       setIsSubmitting(false);
@@ -440,7 +549,13 @@ export function Portfolio() {
               ) : (
                 <SiGmail className="brand-icon" aria-hidden="true" />
               )}
-              <span>{copiedEmail ? (locale === "es" ? "¡Copiado!" : "Copied!") : "Gmail"}</span>
+              <span>
+                {copiedEmail
+                  ? locale === "es"
+                    ? "¡Copiado!"
+                    : "Copied!"
+                  : "Gmail"}
+              </span>
             </button>
           </div>
         </div>
@@ -564,11 +679,11 @@ export function Portfolio() {
             </header>
             <div>
               {[
+                "Go",
                 "Java",
                 "Python",
                 "PHP",
                 "C++",
-                "MySQL",
                 "Firebase",
                 "Swagger",
               ].map((item) => (
@@ -582,11 +697,17 @@ export function Portfolio() {
               <span className="category">{t.teamwork}</span>
             </header>
             <div>
-              {["Scrum", "Agile", "Git", "Jira", "Remote", "Documentation"].map(
-                (item) => (
-                  <small key={item}>{item}</small>
-                ),
-              )}
+              {[
+                "Scrum",
+                "Agile",
+                "Git",
+                "Clean Code",
+                "Jira",
+                "Remote",
+                "Documentation",
+              ].map((item) => (
+                <small key={item}>{item}</small>
+              ))}
             </div>
           </article>
         </div>
@@ -638,11 +759,7 @@ export function Portfolio() {
           <h3>{t.approachTitle}</h3>
           <ol>
             {approach.map((step, index) => (
-              <li
-                key={step.n}
-                data-reveal
-                data-delay={String(index + 1)}
-              >
+              <li key={step.n} data-reveal data-delay={String(index + 1)}>
                 <div className="approach-step-head">
                   <span className="approach-step-number">{step.n}</span>
                   <CardIcon name={step.icon} />
@@ -716,20 +833,34 @@ export function Portfolio() {
                   <li key={tag}>{tag}</li>
                 ))}
               </ul>
-              {project.codeUrl && (
-                <a
-                  className="project-code-link has-tooltip"
-                  data-tooltip={`${t.viewCode}: ${project.name}`}
-                  href={project.codeUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label={`${t.viewCode}: ${project.name}`}
-                >
-                  <FaGithub aria-hidden="true" />
-                  {t.viewCode}
-                  <span aria-hidden="true">↗</span>
-                </a>
-              )}
+              <div className="project-card-actions">
+                {project.caseStudy && (
+                  <button
+                    type="button"
+                    className="project-code-link project-case-btn has-tooltip"
+                    data-tooltip={`${t.viewCaseStudy}: ${project.name}`}
+                    onClick={() => openCaseStudy(project)}
+                  >
+                    <FaFolderOpen aria-hidden="true" />
+                    {t.viewCaseStudy}
+                    <span aria-hidden="true">↗</span>
+                  </button>
+                )}
+                {project.codeUrl && (
+                  <a
+                    className="project-code-link has-tooltip"
+                    data-tooltip={`${t.viewCode}: ${project.name}`}
+                    href={project.codeUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={`${t.viewCode}: ${project.name}`}
+                  >
+                    <FaGithub aria-hidden="true" />
+                    {t.viewCode}
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                )}
+              </div>
             </article>
           ))}
         </div>
@@ -870,7 +1001,9 @@ export function Portfolio() {
               <div
                 className="talk-feature-tags"
                 aria-label={
-                  locale === "es" ? "Tecnologías de la charla" : "Talk technologies"
+                  locale === "es"
+                    ? "Tecnologías de la charla"
+                    : "Talk technologies"
                 }
               >
                 {featuredTalk.tags.map((tag) => (
@@ -878,7 +1011,9 @@ export function Portfolio() {
                 ))}
               </div>
               <div className="talk-feature-footer">
-                <span>{featuredTalk.date[locale]} · {featuredTalk.location}</span>
+                <span>
+                  {featuredTalk.date[locale]} · {featuredTalk.location}
+                </span>
                 <a
                   className="talk-feature-link has-tooltip"
                   data-tooltip={t.tooltips.talkPost}
@@ -892,7 +1027,9 @@ export function Portfolio() {
             </div>
           </article>
         </div>
-        <p className="talk-more-label" data-reveal>{t.talksMore}</p>
+        <p className="talk-more-label" data-reveal>
+          {t.talksMore}
+        </p>
         <div className="talk-grid">
           {talkTopics.map((topic, index) => (
             <article
@@ -945,7 +1082,13 @@ export function Portfolio() {
               ) : (
                 <SiGmail className="brand-icon" aria-hidden="true" />
               )}
-              <span>{copiedEmail ? (locale === "es" ? "¡Copiado!" : "Copied!") : "mickychog@gmail.com"}</span>
+              <span>
+                {copiedEmail
+                  ? locale === "es"
+                    ? "¡Copiado!"
+                    : "Copied!"
+                  : "mickychog@gmail.com"}
+              </span>
             </button>
             <a
               className="has-tooltip"
@@ -1088,6 +1231,7 @@ export function Portfolio() {
         className="certificate-dialog"
         aria-labelledby="certificate-title"
         onClose={onDialogClose}
+        {...({ closedby: "any" } as Record<string, string>)}
       >
         {selectedCertificate && (
           <div className="certificate-modal">
@@ -1140,16 +1284,17 @@ export function Portfolio() {
                 />
               </div>
             )}
-            {!selectedCertificate.preview && !selectedCertificate.credentialUrl && (
-              <div className="certificate-preview">
-                <span aria-hidden="true">◇</span>
-                <p>
-                  {locale === "es"
-                    ? "La vista previa verificable del certificado estará disponible próximamente."
-                    : "The verifiable certificate preview will be available soon."}
-                </p>
-              </div>
-            )}
+            {!selectedCertificate.preview &&
+              !selectedCertificate.credentialUrl && (
+                <div className="certificate-preview">
+                  <span aria-hidden="true">◇</span>
+                  <p>
+                    {locale === "es"
+                      ? "La vista previa verificable del certificado estará disponible próximamente."
+                      : "The verifiable certificate preview will be available soon."}
+                  </p>
+                </div>
+              )}
             {selectedCertificate.credentialUrl && (
               <a
                 className="primary-button"
@@ -1163,6 +1308,190 @@ export function Portfolio() {
                 <span aria-hidden="true">↗</span>
               </a>
             )}
+          </div>
+        )}
+      </dialog>
+
+      <dialog
+        ref={caseStudyDialogRef}
+        className="case-study-dialog"
+        aria-labelledby="case-study-title"
+        onClose={onCaseStudyClose}
+        {...({ closedby: "any" } as Record<string, string>)}
+      >
+        {selectedProject?.caseStudy && (
+          <div className="case-study-modal">
+            <button
+              className="modal-close"
+              type="button"
+              onClick={() => setSelectedProject(null)}
+              aria-label={t.close}
+            >
+              ×
+            </button>
+            <p className="section-index">
+              {selectedProject.caseStudy.badge[locale]}
+            </p>
+            <h2 id="case-study-title">{selectedProject.name}</h2>
+            <p className="case-study-subtitle">
+              {selectedProject.caseStudy.subtitle[locale]}
+            </p>
+            <p className="case-study-overview">
+              {selectedProject.caseStudy.overview[locale]}
+            </p>
+
+            <div className="case-study-privacy" role="note">
+              <FaShieldHalved aria-hidden="true" />
+              <span>{selectedProject.caseStudy.privacyNote[locale]}</span>
+            </div>
+
+            <dl className="case-study-metrics">
+              {selectedProject.caseStudy.metrics.map((metric) => (
+                <div key={metric.value}>
+                  <dt>{metric.value}</dt>
+                  <dd>{metric.label[locale]}</dd>
+                </div>
+              ))}
+            </dl>
+
+            <div className="case-study-gallery-head">
+              <h3>{t.caseStudyGallery}</h3>
+              <div
+                className="case-study-tabs"
+                role="group"
+                aria-label={t.caseStudyGallery}
+              >
+                {(
+                  [
+                    ["all", t.caseStudyTabs.all],
+                    ["interface", t.caseStudyTabs.interface],
+                    ["architecture", t.caseStudyTabs.architecture],
+                    ["benchmarks", t.caseStudyTabs.benchmarks],
+                  ] as const
+                ).map(([key, label]) => {
+                  const count =
+                    key === "all"
+                      ? selectedProject.caseStudy!.evidences.length
+                      : selectedProject.caseStudy!.evidences.filter(
+                          (item) => item.category === key,
+                        ).length;
+                  if (count === 0) return null;
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      className={evidenceCategory === key ? "active" : ""}
+                      onClick={() => {
+                        setEvidenceCategory(key);
+                        setActiveEvidenceIndex(0);
+                      }}
+                    >
+                      {label} <span>{count}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {activeEvidence && (
+              <div className="case-study-stage">
+                <div
+                  className={`case-study-image-frame${
+                    activeEvidence.category === "architecture"
+                      ? " is-light-canvas"
+                      : ""
+                  }`}
+                >
+                  <Image
+                    src={activeEvidence.src}
+                    alt={`${selectedProject.name} — ${activeEvidence.title[locale]}`}
+                    width={activeEvidence.width}
+                    height={activeEvidence.height}
+                    sizes="(max-width: 920px) 92vw, 960px"
+                  />
+                </div>
+                <div className="case-study-caption-bar">
+                  <div>
+                    <strong>{activeEvidence.title[locale]}</strong>
+                    <p>{activeEvidence.caption[locale]}</p>
+                  </div>
+                  {filteredEvidences.length > 1 && (
+                    <div className="case-study-nav">
+                      <span>
+                        {activeEvidenceIndex + 1} / {filteredEvidences.length}
+                      </span>
+                      <button
+                        type="button"
+                        aria-label={t.caseStudyPrev}
+                        onClick={() =>
+                          setActiveEvidenceIndex((prev) =>
+                            prev === 0
+                              ? filteredEvidences.length - 1
+                              : prev - 1,
+                          )
+                        }
+                      >
+                        ←
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={t.caseStudyNext}
+                        onClick={() =>
+                          setActiveEvidenceIndex((prev) =>
+                            prev === filteredEvidences.length - 1
+                              ? 0
+                              : prev + 1,
+                          )
+                        }
+                      >
+                        →
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                {filteredEvidences.length > 1 && (
+                  <div className="case-study-thumbs">
+                    {filteredEvidences.map((item, idx) => (
+                      <button
+                        key={item.src}
+                        type="button"
+                        className={`case-study-thumb${
+                          idx === activeEvidenceIndex ? " is-active" : ""
+                        }`}
+                        onClick={() => setActiveEvidenceIndex(idx)}
+                      >
+                        <Image
+                          src={item.src}
+                          alt={item.title[locale]}
+                          width={240}
+                          height={140}
+                        />
+                        <span>{item.title[locale]}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            <div className="case-study-highlights">
+              <h3>{t.caseStudyHighlights}</h3>
+              <ul>
+                {selectedProject.caseStudy.highlights[locale].map((point) => (
+                  <li key={point}>
+                    <FaCheck aria-hidden="true" />
+                    <span>{point}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <ul className="tag-list" aria-label="Technologies">
+              {selectedProject.stack.map((tag) => (
+                <li key={tag}>{tag}</li>
+              ))}
+            </ul>
           </div>
         )}
       </dialog>

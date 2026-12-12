@@ -9,14 +9,14 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 export async function generateMetadata(): Promise<Metadata> {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://mickychog.is-a.dev";
   const title = "Miguel Angel Choque Garcia | Full Stack Developer & Engineer";
-  const description = "Portafolio de Miguel Angel Choque Garcia, desarrollador Full Stack e ingeniero especializado en frontend, backend, cloud, DevOps e inteligencia artificial.";
+  const description = "Portafolio de Miguel Angel Choque Garcia, Ingeniero en Ciencias de la Computación e Ingeniero Electrónico especializado en desarrollo Full Stack, Backend (Go, NestJS, Spring Boot), Cloud, DevOps e IA.";
   return {
     metadataBase: new URL(siteUrl.startsWith("http") ? siteUrl : `https://${siteUrl}`),
     title,
     description,
     authors: [{ name: "Miguel Angel Choque Garcia", url: "https://mickychog.is-a.dev" }],
     creator: "Miguel Angel Choque Garcia",
-    keywords: ["Full Stack", "Software Engineer", "React", "Next.js", "TypeScript", "NestJS", "Spring Boot", "DevOps", "AI", "Bolivia"],
+    keywords: ["Full Stack", "Backend Developer", "Software Engineer", "Go", "Golang", "gRPC", "mTLS", "WebSockets", "React", "Next.js", "Angular", "TypeScript", "NestJS", "Spring Boot", "PostgreSQL", "TimescaleDB", "Docker", "Kubernetes", "AWS", "Azure", "DevOps", "Prometheus", "Grafana", "AI", "Bolivia"],
     alternates: {
       canonical: "/",
     },

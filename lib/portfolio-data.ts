@@ -93,6 +93,17 @@ export const copy = {
     projectsLead:
       "Productos reales, retos técnicos concretos y resultados que se pueden medir.",
     viewCode: "Ver código",
+    viewCaseStudy: "Ver evidencias",
+    caseStudyTabs: {
+      all: "Todas",
+      interface: "Interfaz",
+      architecture: "Arquitectura",
+      benchmarks: "Rendimiento",
+    },
+    caseStudyHighlights: "Decisiones técnicas clave",
+    caseStudyGallery: "Evidencias y diagramas",
+    caseStudyPrev: "Evidencia anterior",
+    caseStudyNext: "Siguiente evidencia",
     experienceTitle: "Experiencia",
     educationTitle: "Formación y certificaciones",
     talksTitle: "Compartir lo aprendido también es construir.",
@@ -112,7 +123,7 @@ export const copy = {
     certificate: "Ver certificado",
     close: "Cerrar",
     footerRole: "Full Stack Developer",
-    footerLine: "React · TypeScript · Vite · Tailwind",
+    footerLine: "Next.js · React · TypeScript · Tailwind",
     footerSocial: "Conecta",
     footerNav: "Navegación",
     footerMade: "Hecho en Bolivia con mate, código y curiosidad",
@@ -179,6 +190,17 @@ export const copy = {
     projectsLead:
       "Real products, concrete technical challenges and measurable outcomes.",
     viewCode: "View code",
+    viewCaseStudy: "View case study",
+    caseStudyTabs: {
+      all: "All",
+      interface: "Interface",
+      architecture: "Architecture",
+      benchmarks: "Benchmarks",
+    },
+    caseStudyHighlights: "Key engineering highlights",
+    caseStudyGallery: "Evidence & diagrams",
+    caseStudyPrev: "Previous evidence",
+    caseStudyNext: "Next evidence",
     experienceTitle: "Experience",
     educationTitle: "Education and certifications",
     talksTitle: "Sharing what I learn is also a way to build.",
@@ -198,7 +220,7 @@ export const copy = {
     certificate: "View certificate",
     close: "Close",
     footerRole: "Full Stack Developer",
-    footerLine: "React · TypeScript · Vite · Tailwind",
+    footerLine: "Next.js · React · TypeScript · Tailwind",
     footerSocial: "Connect",
     footerNav: "Navigation",
     footerMade: "Made in Bolivia with mate, code and curiosity",
@@ -223,10 +245,11 @@ export const copy = {
 /** Etiquetas / píldoras mostradas en la sección principal (Hero) */
 export const heroTechnologies = [
   "TypeScript",
-  "Angular",
-  "React",
+  "Go",
   "NestJS",
   "Spring Boot",
+  "React",
+  "Angular",
   "PostgreSQL",
   "Docker",
   "AWS · Azure",
@@ -235,11 +258,255 @@ export const heroTechnologies = [
 // -----------------------------------------------------------------------------
 // 4. PROYECTOS DESTACADOS
 // -----------------------------------------------------------------------------
+/** Evidencia visual (captura sanitizada, diagrama o gráfico) para un caso de estudio */
+export type ProjectEvidence = {
+  src: string;
+  category: "interface" | "architecture" | "benchmarks";
+  title: Record<Locale, string>;
+  caption: Record<Locale, string>;
+  width: number;
+  height: number;
+};
+
+/** Caso de estudio técnico para proyectos privados o de arquitectura compleja */
+export type ProjectCaseStudy = {
+  badge: Record<Locale, string>;
+  subtitle: Record<Locale, string>;
+  overview: Record<Locale, string>;
+  privacyNote: Record<Locale, string>;
+  metrics: {
+    value: string;
+    label: Record<Locale, string>;
+  }[];
+  highlights: Record<Locale, string[]>;
+  evidences: ProjectEvidence[];
+};
+
+/** Estructura para proyectos destacados */
+export type Project = {
+  name: string;
+  type: string;
+  role: Record<Locale, string>;
+  description: Record<Locale, string>;
+  result: Record<Locale, string>;
+  stack: string[];
+  codeUrl?: string;
+  caseStudy?: ProjectCaseStudy;
+};
+
 /**
  * Proyectos visibles en la sección de 'Trabajo / Proyectos'.
  * Cada uno incluye filtros de categoría, descripciones bilingües, stack y enlace a código.
  */
-export const projects = [
+export const projects: Project[] = [
+  {
+    name: "Chaski",
+    type: "Cloud & DevOps",
+    role: {
+      es: "Backend & DevOps · Trabajo Dirigido",
+      en: "Backend & DevOps · Directed Thesis Project",
+    },
+    description: {
+      es: "Plataforma distribuida en 3 capas para monitoreo y soporte remoto Linux: agente en Go con caché offline SQLite, backend gRPC/mTLS con TimescaleDB y auditoría forense SHA-256, y consola React con terminal web PTY.",
+      en: "Three-tier distributed platform for Linux monitoring and remote support: Go agent with SQLite offline cache, gRPC/mTLS backend with TimescaleDB and SHA-256 forensic audit, and React console with PTY web terminal.",
+    },
+    result: {
+      es: "CPU < 0,3 % · RAM < 29 MB · 100 % recuperación offline",
+      en: "< 0.3% CPU · < 29 MB RAM · 100% offline recovery",
+    },
+    stack: [
+      "Go",
+      "gRPC · mTLS",
+      "TimescaleDB",
+      "SQLite",
+      "React",
+      "WebSockets",
+      "Kubernetes",
+    ],
+    caseStudy: {
+      badge: {
+        es: "Trabajo Dirigido · Conformidad Institucional (DNTIC / UOIT)",
+        en: "Directed Thesis · Institutional Sign-Off (DNTIC / UOIT)",
+      },
+      subtitle: {
+        es: "Plataforma de gestión, observabilidad y soporte remoto basada en agentes",
+        en: "Agent-based observability, management and remote support platform",
+      },
+      overview: {
+        es: "Diseñada e implementada 100 % on-premise en 10 sprints (Scrumban) para centralizar la telemetría en tiempo real y la ejecución remota auditable sobre nodos GNU/Linux de la Fiscalía General del Estado.",
+        en: "Designed and implemented 100% on-premise across 10 sprints (Scrumban) to centralize real-time telemetry and auditable remote administration across GNU/Linux nodes at the Attorney General's Office.",
+      },
+      privacyNote: {
+        es: "Repositorio institucional privado. Las capturas fueron sanitizadas ocultando IPs internas, direcciones MAC, UUIDs y dominios corporativos.",
+        en: "Private institutional repository. Screenshots have been sanitized to blur internal IPs, MAC addresses, UUIDs, and corporate domains.",
+      },
+      metrics: [
+        {
+          value: "< 0,3 % CPU",
+          label: {
+            es: "Media del agente Go (< 29 MB RAM RSS)",
+            en: "Go agent average (< 29 MB RSS RAM)",
+          },
+        },
+        {
+          value: "100 %",
+          label: {
+            es: "Recuperación offline (44/44 lotes SQLite)",
+            en: "Offline recovery (44/44 SQLite batches)",
+          },
+        },
+        {
+          value: "50 streams",
+          label: {
+            es: "gRPC mTLS concurrentes (p95 BATCH 21 ms)",
+            en: "Concurrent gRPC mTLS (21 ms BATCH p95)",
+          },
+        },
+        {
+          value: "90,6 %",
+          label: {
+            es: "Reducción en diagnóstico cronometrado",
+            en: "Faster timed diagnosis (9.8m → 55s)",
+          },
+        },
+        {
+          value: "25 nodos",
+          label: {
+            es: "Despliegue validado · 128/128 tests Vitest",
+            en: "Validated rollout · 128/128 Vitest specs",
+          },
+        },
+      ],
+      highlights: {
+        es: [
+          "Agente nativo en Go (systemd) con lectura directa de /proc y /sys, cola FIFO offline en SQLite3, paquete .deb y diagnóstico local HTTPS (:29443).",
+          "Backend central en Go con streaming bidireccional gRPC/Protobuf sobre HTTP/2 con mTLS (PKI interna), PostgreSQL + TimescaleDB y WebSockets.",
+          "Seguridad endurecida: Argon2id, MFA TOTP, sesiones opacas SCS, RBAC, firmas Ed25519 y doble bitácora forense inmutable encadenada con SHA-256.",
+          "Consola SPA en React + TypeScript + Tailwind con terminal web PTY (xterm.js), contenedores Docker distroless y despliegue en Kubernetes (k0s).",
+        ],
+        en: [
+          "Native Go agent (systemd) reading Linux /proc and /sys directly, with SQLite3 FIFO offline queue, .deb packaging and local HTTPS diagnostics (:29443).",
+          "Central Go backend using bidirectional gRPC/Protobuf streaming over HTTP/2 with mTLS (internal PKI), PostgreSQL + TimescaleDB and WebSockets.",
+          "Hardened security: Argon2id, TOTP MFA, server-side opaque SCS sessions, RBAC, Ed25519 command signatures and SHA-256 chained immutable audit logs.",
+          "React + TypeScript + Tailwind SPA console with interactive PTY web terminal (xterm.js), distroless Docker images and Kubernetes (k0s) deployment.",
+        ],
+      },
+      evidences: [
+        {
+          src: "/images/projects/chaski/dashboard.webp",
+          category: "interface",
+          title: {
+            es: "Panel de observabilidad global",
+            en: "Global observability dashboard",
+          },
+          caption: {
+            es: "Vista en vivo vía WebSockets (WSS) con índice de salud ponderado (99,2 %), disponibilidad de nodos y supervisión de incidentes.",
+            en: "Live WebSockets (WSS) overview showing weighted health index (99.2%), node availability and incident tracking.",
+          },
+          width: 1600,
+          height: 797,
+        },
+        {
+          src: "/images/projects/chaski/terminal-pty.webp",
+          category: "interface",
+          title: {
+            es: "Terminal web interactiva PTY (xterm.js)",
+            en: "Interactive web PTY terminal (xterm.js)",
+          },
+          caption: {
+            es: "Consola remota full-duplex sobre gRPC + WebSockets con control RBAC, ejecución de diagnóstico en tiempo real y trazabilidad por operador.",
+            en: "Full-duplex remote shell over gRPC + WebSockets with RBAC authorization, real-time diagnostics and per-operator traceability.",
+          },
+          width: 1600,
+          height: 720,
+        },
+        {
+          src: "/images/projects/chaski/audit-forensic.webp",
+          category: "interface",
+          title: {
+            es: "Visor de auditoría forense inmutable (SHA-256)",
+            en: "Immutable forensic audit log viewer (SHA-256)",
+          },
+          caption: {
+            es: "Bitácora append-only en PostgreSQL con verificación visual de integridad criptográfica encadenada por cada sesión y comando ejecutado.",
+            en: "Append-only PostgreSQL audit ledger with visual cryptographic hash-chain integrity verification for every remote session and command.",
+          },
+          width: 1600,
+          height: 739,
+        },
+        {
+          src: "/images/projects/chaski/local-diagnostic.webp",
+          category: "interface",
+          title: {
+            es: "Diagnóstico local in situ (:29443)",
+            en: "Local in-situ diagnostics (:29443)",
+          },
+          caption: {
+            es: "Interfaz HTTPS en loopback servida por el propio agente para inspección offline, búfer circular de 300 muestras y OpenAPI/Swagger embebido.",
+            en: "Loopback HTTPS UI served directly by the agent for offline inspection, 300-sample circular RAM buffer and embedded OpenAPI/Swagger.",
+          },
+          width: 1600,
+          height: 805,
+        },
+        {
+          src: "/images/projects/chaski/architecture.webp",
+          category: "architecture",
+          title: {
+            es: "Arquitectura distribuida en 3 capas",
+            en: "Three-tier distributed architecture",
+          },
+          caption: {
+            es: "Flujo completo de telemetría LIVE/BATCH, cola SQLite local, servidor central Go con EventBus y consola web React con terminal PTY.",
+            en: "End-to-end LIVE/BATCH telemetry flow, local SQLite queue, central Go EventBus backend and React console with PTY terminal.",
+          },
+          width: 1255,
+          height: 1359,
+        },
+        {
+          src: "/images/projects/chaski/pki-mtls.webp",
+          category: "architecture",
+          title: {
+            es: "Enrolamiento PKI y autenticación mutua mTLS",
+            en: "PKI enrollment and mutual TLS (mTLS)",
+          },
+          caption: {
+            es: "Generación local de clave privada y CSR por nodo, firma por CA interna y validación estricta de identidad de certificado en cada stream gRPC.",
+            en: "On-node private key and CSR generation, internal CA signing and strict client certificate validation on every gRPC stream.",
+          },
+          width: 1600,
+          height: 1244,
+        },
+        {
+          src: "/images/projects/chaski/persistence.webp",
+          category: "architecture",
+          title: {
+            es: "Persistencia offline SQLite + TimescaleDB",
+            en: "Offline SQLite queue + TimescaleDB retention",
+          },
+          caption: {
+            es: "Cola store-and-forward FIFO con borrado tras ACK, hypertables de 90 días y agregación horaria automática con retención de 12 meses.",
+            en: "Store-and-forward FIFO queue cleared upon ACK, 90-day TimescaleDB hypertables and automated hourly rollups retained for 12 months.",
+          },
+          width: 1364,
+          height: 989,
+        },
+        {
+          src: "/images/projects/chaski/stability-30m.webp",
+          category: "benchmarks",
+          title: {
+            es: "Estabilidad de recursos durante 30 minutos",
+            en: "30-minute resource stability benchmark",
+          },
+          caption: {
+            es: "1.800 muestras en PC Ubuntu y VM Debian: CPU media 0,11 %–0,20 %, RSS estable entre 26–28 MB, cgroup 13–16 MB y 0 reinicios.",
+            en: "1,800 samples across Ubuntu PC and Debian VM: 0.11%–0.20% avg CPU, steady 26–28 MB RSS, 13–16 MB cgroup memory and 0 restarts.",
+          },
+          width: 1600,
+          height: 980,
+        },
+      ],
+    },
+  },
   {
     name: "CareerGenius",
     type: "Full Stack",
@@ -318,7 +585,7 @@ export const projects = [
       es: "API REST documentada y preparada con Docker",
       en: "Documented, Docker-ready REST API",
     },
-    stack: ["Angular", "TypeScript", "Express", "MySQL", "Swagger", "Docker"],
+    stack: ["Angular", "TypeScript", "Express", "PostgreSQL", "Swagger", "Docker"],
     codeUrl: "https://github.com/nicoflorentin/api-nocountry",
   },
   {
@@ -344,16 +611,29 @@ export const projects = [
 /** Historial cronológico de experiencia laboral y pasantías */
 export const experiences = [
   {
-    period: { es: "2026 — Actualidad", en: "2026 — Present" },
+    period: { es: "Jun — Nov 2026", en: "Jun — Nov 2026" },
     company: "Fiscalía General del Estado",
     role: {
-      es: "Pasante de Ingeniería de Software y DevOps",
-      en: "Software and DevOps Engineering Intern",
+      es: "Desarrollador de Software — Trabajo Dirigido",
+      en: "Software Developer — Directed Thesis Project",
+    },
+    category: "Backend",
+    description: {
+      es: "Diseño e implementación de Chaski, plataforma distribuida de telemetría y soporte remoto Linux: agente en Go (systemd + SQLite), backend gRPC con mTLS, TimescaleDB y auditoría SHA-256, y consola web en React desplegada en Docker y Kubernetes.",
+      en: "Design and implementation of Chaski, a distributed Linux telemetry and remote support platform: Go agent (systemd + SQLite), gRPC/mTLS backend with TimescaleDB and SHA-256 audit logging, and React web console deployed on Docker and Kubernetes.",
+    },
+  },
+  {
+    period: { es: "Feb — Jun 2026", en: "Feb — Jun 2026" },
+    company: "Fiscalía General del Estado",
+    role: {
+      es: "Pasante de Ingeniería (DevOps & Infraestructura)",
+      en: "Engineering Intern (DevOps & Infrastructure)",
     },
     category: "Cloud & DevOps",
     description: {
-      es: "Desarrollo de un sistema de telemetría y observabilidad en Go para entornos Linux. Automatización de despliegues, monitoreo de infraestructura y soporte aplicando Infrastructure as Code.",
-      en: "Development of a Go-based telemetry and observability system for Linux environments. Deployment automation, infrastructure monitoring and support using IaC.",
+      es: "Implementación de pipelines CI/CD en GitLab y monitoreo de telemetría con Prometheus y Grafana. Gestión centralizada de estaciones de trabajo mediante IaC y automatización de soporte técnico niveles 1 y 2.",
+      en: "Implementation of GitLab CI/CD pipelines and telemetry monitoring with Prometheus and Grafana. Centralized workstation management using IaC and automation of tier 1 & 2 technical support.",
     },
   },
   {
@@ -413,7 +693,7 @@ export const education = [
     },
     institution: "USFX",
     period: "2019 — 2026",
-    status: { es: "Noveno semestre", en: "Ninth semester" },
+    status: { es: "Titulado", en: "Licensed Engineer" },
   },
   {
     degree: { es: "Ingeniería Electrónica", en: "Electronic Engineering" },
@@ -431,6 +711,20 @@ export const education = [
  * Al hacer clic en la tarjeta se abre el modal con estos datos.
  */
 export const certificates: Certificate[] = [
+  {
+    title: "AWS Certified AI Practitioner (AIF-C01)",
+    titleEn: "AWS Certified AI Practitioner (AIF-C01)",
+    organization: "Amazon Web Services (AWS)",
+    period: "Septiembre 2026",
+    periodEn: "September 2026",
+    summary:
+      "Certificación oficial en fundamentos de IA/ML, evaluación de LLMs, seguridad y servicios de IA generativa en la nube de AWS.",
+    summaryEn:
+      "Official certification in AI/ML fundamentals, LLM evaluation, security, and generative AI services on AWS.",
+    tags: ["AWS", "AI/ML", "LLMs", "Cloud"],
+    category: "IA y datos",
+    credentialUrl: "https://www.credly.com/badges/6f793ad8-7ff0-4ae7-bd16-b5be250eacad",
+  },
   {
     title: "Artificial Intelligence Fundamentals",
     titleEn: "Artificial Intelligence Fundamentals",
@@ -570,23 +864,26 @@ export const skillGroups = [
       "React",
       "Vue 3",
       "TypeScript",
-      "Tailwind",
-      "HTML · CSS",
+      "JavaScript (ES6+)",
+      "Tailwind CSS",
+      "HTML5 · CSS3",
     ],
   },
   {
     icon: "backend",
     title: { es: "Backend", en: "Backend" },
     lead: {
-      es: "APIs mantenibles, autenticación y arquitectura limpia.",
-      en: "Maintainable APIs, authentication and clean architecture.",
+      es: "APIs mantenibles, microservicios, autenticación y arquitectura limpia.",
+      en: "Maintainable APIs, microservices, authentication and clean architecture.",
     },
     items: [
+      "Go (Golang)",
       "NestJS",
       "Spring Boot 3",
       "Laravel 10",
-      "Express",
-      "REST · OpenAPI",
+      "Express.js",
+      "gRPC · mTLS",
+      "REST · WebSockets",
       "JWT · RBAC",
     ],
   },
@@ -598,9 +895,11 @@ export const skillGroups = [
       en: "Reliable data and intelligence applied to real use cases.",
     },
     items: [
-      "PostgreSQL",
+      "PostgreSQL · TimescaleDB",
+      "MySQL",
       "MongoDB",
       "Redis",
+      "SQLite",
       "Azure OpenAI",
       "Pinecone",
       "scikit-learn",
@@ -615,10 +914,12 @@ export const skillGroups = [
     },
     items: [
       "Docker",
+      "Kubernetes",
+      "GitLab CI/CD",
       "GitHub Actions",
-      "CI/CD",
-      "AWS",
-      "Azure",
+      "Prometheus · Grafana",
+      "Linux",
+      "AWS · Azure",
       "Sentry · IaC",
     ],
   },
@@ -629,7 +930,14 @@ export const skillGroups = [
       es: "Calidad integrada desde el diseño hasta producción.",
       en: "Quality built in from design to production.",
     },
-    items: ["TDD", "JUnit 5", "Mockito", "Unit tests", "Integration", "SOLID"],
+    items: [
+      "TDD",
+      "Clean Code",
+      "SOLID",
+      "JUnit 5",
+      "Mockito",
+      "Unit & Integration",
+    ],
   },
   {
     icon: "systems",
@@ -640,11 +948,11 @@ export const skillGroups = [
     },
     items: [
       "Telemetría",
+      "Observabilidad",
       "Monitoreo",
       "Automatización",
       "Redes",
       "Electrónica",
-      "Soporte",
     ],
   },
 ];
