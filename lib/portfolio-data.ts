@@ -407,6 +407,34 @@ export const projects: Project[] = [
           height: 797,
         },
         {
+          src: "/images/projects/chaski/nodes-infrastructure.webp",
+          category: "interface",
+          title: {
+            es: "Nodos e infraestructura en vivo",
+            en: "Live nodes & infrastructure inventory",
+          },
+          caption: {
+            es: "Inventario centralizado de estaciones y VMs con consumo de CPU, RAM, disco, estado mTLS activo, carga global y capacidad agregada (hostnames e IPs difuminados).",
+            en: "Centralized inventory of workstations and VMs showing CPU, RAM, disk, active mTLS status, live global load and aggregate capacity (hostnames and IPs blurred).",
+          },
+          width: 1600,
+          height: 793,
+        },
+        {
+          src: "/images/projects/chaski/node-detail.webp",
+          category: "interface",
+          title: {
+            es: "Detalle de telemetría sincronizada por nodo",
+            en: "Synchronized per-node telemetry detail",
+          },
+          caption: {
+            es: "Inspección granular con punto fijado en el tiempo y gráficas históricas sincronizadas de CPU/carga, memoria RAM y Swap, almacenamiento y throughput de red (RX/TX).",
+            en: "Granular node inspection with pinned timestamp scrubbing and synchronized historical charts for CPU/load, RAM & Swap, storage, and network throughput (RX/TX).",
+          },
+          width: 1600,
+          height: 790,
+        },
+        {
           src: "/images/projects/chaski/terminal-pty.webp",
           category: "interface",
           title: {
