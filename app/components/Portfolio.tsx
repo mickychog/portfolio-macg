@@ -23,6 +23,7 @@ import {
   FaFlaskVial,
   FaFolderOpen,
   FaGaugeHigh,
+  FaGlobe,
   FaGraduationCap,
   FaLayerGroup,
   FaMagnifyingGlass,
@@ -845,6 +846,20 @@ export function Portfolio() {
                     {t.viewCaseStudy}
                     <span aria-hidden="true">↗</span>
                   </button>
+                )}
+                {project.liveUrl && (
+                  <a
+                    className="project-code-link has-tooltip"
+                    data-tooltip={`${t.visitPage}: ${project.name}`}
+                    href={project.liveUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={`${t.visitPage}: ${project.name}`}
+                  >
+                    <FaGlobe aria-hidden="true" />
+                    {t.visitPage}
+                    <span aria-hidden="true">↗</span>
+                  </a>
                 )}
                 {project.codeUrl && (
                   <a

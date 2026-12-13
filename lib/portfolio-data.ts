@@ -93,6 +93,7 @@ export const copy = {
     projectsLead:
       "Productos reales, retos técnicos concretos y resultados que se pueden medir.",
     viewCode: "Ver código",
+    visitPage: "Ir a la página",
     viewCaseStudy: "Ver evidencias",
     caseStudyTabs: {
       all: "Todas",
@@ -190,6 +191,7 @@ export const copy = {
     projectsLead:
       "Real products, concrete technical challenges and measurable outcomes.",
     viewCode: "View code",
+    visitPage: "Visit website",
     viewCaseStudy: "View case study",
     caseStudyTabs: {
       all: "All",
@@ -290,6 +292,7 @@ export type Project = {
   description: Record<Locale, string>;
   result: Record<Locale, string>;
   stack: string[];
+  liveUrl?: string;
   codeUrl?: string;
   caseStudy?: ProjectCaseStudy;
 };
@@ -551,6 +554,7 @@ export const projects: Project[] = [
       en: "Deployed and containerized end-to-end product",
     },
     stack: ["React", "TypeScript", "NestJS", "MongoDB", "Gemini", "Docker"],
+    liveUrl: "https://career-genius.vercel.app/",
     codeUrl: "https://github.com/mickychog/career-genius",
   },
   {
